@@ -1,4 +1,5 @@
 import {BUILDINGS,PEOPLE,SEASONS,SIZE} from './engine.js';
+import {visibleCharacters,hitCharacter} from './characters.js';
 export const TILE_W=88,TILE_H=44;
 export const iso=(x,y)=>({x:(x-y)*TILE_W/2,y:(x+y)*TILE_H/2});
 const rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -66,6 +67,7 @@ export class TownRenderer {
     cv.addEventListener('click',()=>{const tap=this.pendingTap;this.pendingTap=null;if(tap)this.onTap(this.screenToCell(tap.x,tap.y),tap);});
     cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom(e.deltaY<0?.07:-.07);},{passive:false});cv.addEventListener('keydown',e=>{const dirs={ArrowLeft:[45,0],ArrowRight:[-45,0],ArrowUp:[0,35],ArrowDown:[0,-35]};if(dirs[e.key]){e.preventDefault();this.camera.x+=dirs[e.key][0];this.camera.y+=dirs[e.key][1];this.dirty=true;}if(e.key==='+'||e.key==='=')this.zoom(.1);if(e.key==='-')this.zoom(-.1);});
   }
+  hitCharacter(sx,sy){return hitCharacter(this.getState(),sx,sy,(x,y)=>this.cellToScreen(x,y),this.camera.zoom);}
   hitBuilding(sx,sy){const state=this.getState();return [...state.buildings].sort((a,b)=>(b.x+b.y)-(a.x+a.y)).find(b=>{const p=this.cellToScreen(b.x+BUILDINGS[b.type].size/2,b.y+BUILDINGS[b.type].size/2),z=this.camera.zoom;return Math.abs(sx-p.x)<(BUILDINGS[b.type].size===2?71:33)*z&&sy<p.y+22*z&&sy>p.y-(BUILDINGS[b.type].size===2?130:80)*z;});}
   animate(t){if(this.dirty||t-this.frame>900){this.draw(t);this.frame=t;this.dirty=false;}requestAnimationFrame(this.animate);}
   draw(t=0){const c=this.ctx,s=this.getState(),season=SEASONS[s.season],z=this.camera.zoom,o=this.origin();c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);c.fillStyle=s.season==='winter'?'#e7ede3':'#e8eddf';c.fillRect(0,0,this.w,this.h);
@@ -80,7 +82,7 @@ export class TownRenderer {
     const objects=[];
     for(let i=0;i<40;i++){const gx=1+rand(i+44)*15,gy=1+rand(i+124)*15;if((gx>4&&gx<13&&gy>3&&gy<13)||Math.abs(gx-8.5)<1||Math.abs(gy-8.5)<1||(gx<4&&gy>9&&gy<14)||s.buildings.some(b=>gx>b.x-.5&&gx<b.x+BUILDINGS[b.type].size+.5&&gy>b.y-.5&&gy<b.y+BUILDINGS[b.type].size+.5))continue;objects.push({depth:gx+gy,draw:()=>{const p=iso(gx,gy);drawTree(c,p.x,p.y,.65+rand(i+3)*.4,s.season,i);}});}
     for(const b of s.buildings){if(this.placement?.id===b.id)continue;const d=BUILDINGS[b.type],p=iso(b.x+d.size/2,b.y+d.size/2);objects.push({depth:b.x+b.y+d.size,draw:()=>{if(this.selected===b.id){poly(c,[[p.x-87,p.y],[p.x,p.y-44],[p.x+87,p.y],[p.x,p.y+44]],'#f9ebad77','#f7e3a2',2);}drawBuilding(c,b.type,p.x,p.y,{season:s.season,crop:b.crop?.id,selected:this.selected===b.id});if((b.revenue&&Date.now()>=b.revenue.ends)||(b.crop&&Date.now()>=b.crop.ends)){const yy=p.y-143+(Math.sin(t/500)*2);ellipse(c,p.x,yy,15,15,'#fff9df');ellipse(c,p.x,yy,10,10,'#dfb858');c.fillStyle='#806a32';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('+',p.x,yy+4);}else if(b.revenue||b.crop){const timer=b.crop||b.revenue,progress=Math.min(1,(Date.now()-timer.started)/(timer.ends-timer.started));c.fillStyle='#f6f0da';c.fillRect(p.x-22,p.y+31,44,5);c.fillStyle='#6c9376';c.fillRect(p.x-22,p.y+31,44*progress,5);}}});}
-    let idx=0;for(const[id,person]of Object.entries(PEOPLE)){if(!s.buildings.some(b=>b.type===person.building))continue;const j=s.jobs[id];if(j&&person.tasks[j.index][3])continue;const x=8.45+Math.sin(idx*2.2)*.25,y=5.2+idx*1.7,p=iso(x,y);objects.push({depth:x+y+.2,draw:()=>drawPerson(c,p.x,p.y,id,1.08)});idx++;}
+    for(const{id,x,y}of visibleCharacters(s)){const p=iso(x,y);objects.push({depth:x+y+.2,draw:()=>drawPerson(c,p.x,p.y,id,1.08)});}
     objects.sort((a,b)=>a.depth-b.depth).forEach(o=>o.draw());
     if(this.placement){const p=this.placement,d=BUILDINGS[p.type];for(let x=1;x<17;x++)for(let y=1;y<17;y++){const q=iso(x,y);poly(c,[[q.x,q.y],[q.x+44,q.y+22],[q.x,q.y+44],[q.x-44,q.y+22]],'#ffffff06','#ffffff2a',1);}const q=iso(p.x+d.size/2,p.y+d.size/2);poly(c,[[q.x-d.size*44,q.y],[q.x,q.y-d.size*22],[q.x+d.size*44,q.y],[q.x,q.y+d.size*22]],p.valid?'#f7e6a380':'#d7897980',p.valid?'#fff6c4':'#a35045',3);drawBuilding(c,p.type,q.x,q.y,{season:s.season,ghost:true,valid:p.valid});}
     c.restore();

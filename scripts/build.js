@@ -1,6 +1,10 @@
-import {mkdir,rm,copyFile} from 'node:fs/promises';
-const files=['index.html','style.css','app.js','engine.js','art.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','CNAME'];
+import {mkdir,rm,copyFile,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const files=['index.html','style.css','app.js','engine.js','art.js','navigation.js','characters.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','CNAME','dm-sans-400.ttf','dm-sans-500.ttf','dm-sans-600.ttf','dm-sans-700.ttf','dm-serif-display.ttf','DM-Sans-OFL.txt','DM-Serif-Display-OFL.txt'];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 await Promise.all(files.map(file=>copyFile(file,`dist/${file}`)));
-console.log(`Built ${files.length} public files to dist/`);
+const hash=createHash('sha256');
+for(const file of [...files,'sw.js'])hash.update(await readFile(file));
+await writeFile('dist/sw.js',(await readFile('sw.js','utf8')).replace('__BUILD_HASH__',hash.digest('hex').slice(0,16)));
+console.log(`Built ${files.length+1} public files to dist/`);

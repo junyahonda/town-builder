@@ -18,6 +18,7 @@ npm run build
 ## Play
 
 - Drag the illustrated isometric map to pan. Pinch or use + / − to zoom; use the crosshair to center. Keyboard arrow keys pan when the map is focused.
+- Tap a character on the map to open their tasks. Browser/Android Back closes the current sheet or cancels placement, including nested views.
 - **Build** a home, community building, shop, or decoration. Tap an unoccupied, non-road patch; confirm to pay. Canceling is free. Tap a placed building and choose **Move** to reposition it at no cost.
 - **Neighbors** unlock through buildings: Robin (town hall), Wren (farm), Milo (café), Ada (school), Dr. Fern (hospital). Each has four timed jobs. Indoor jobs take the character off the map. Collect completed jobs manually.
 - Tap a building to schedule one of four revenue shifts, from 20 seconds to 8 hours. Longer shifts pay more total coins. Collect when ready and choose the next shift.
@@ -31,7 +32,7 @@ The entire town uses localStorage key `pinehaven.save.v1`, saved after every act
 
 Progress belongs to the current browser, device, and origin. A localhost/preview save does not transfer automatically to the custom domain. Export a JSON backup in Settings and import it on the other device/origin. Clearing browser data deletes saves. Invalid saves are not silently overwritten: the game opens a fresh town with auto-save paused until a valid import or explicit reset. Storage failures are surfaced; exporting still works. A reset and import require confirmation.
 
-Android Chrome can add the game to the home screen using the included manifest and icons. The app needs a network connection to load initially; no service worker or offline asset cache is claimed. Fonts are optional Google Fonts with local serif/sans-serif fallbacks.
+Android Chrome can add the game to the home screen using the included manifest and icons. After one complete online visit, the service worker caches all game assets, including self-hosted fonts, for offline reloads. Settings shows when offline preparation has finished. Clearing site data removes both the save and the offline cache. The build hashes public assets into a versioned cache name and activation removes older Pinehaven asset caches without touching localStorage. Online requests refresh cached assets; network failures fall back to the cached game. Service workers require HTTPS (or localhost); authenticated preview proxies may not permit them.
 
 ## Deploy on GitHub Pages
 
