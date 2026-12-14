@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f3e9">
+  <meta name="description" content="A little town. A slower kind of day. Build Pinehaven, meet your neighbors, and make yourself at home.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="stylesheet" href="./style.css">
+  <title>Pinehaven — a little town of your own</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Pinehaven home"><span class="brand-icon" id="brand-icon"></span><span>Pinehaven<small>A LITTLE TOWN OF YOUR OWN</small></span></a>
+      <div class="wallet"><div class="level-pill"><span id="level-number">1</span><div>Town level<small id="xp-label">0 / 100 XP</small></div><i><b id="xp-bar"></b></i></div><div class="coin-pill"><span class="coin-icon">P</span><strong id="coins">2,500</strong><span class="currency-name">coins</span></div></div>
+      <button class="icon-button help-button" id="help" aria-label="How to play">?</button>
+    </header>
+    <main id="game">
+      <canvas id="town" aria-label="Your town. Drag to explore, tap a building to manage it." tabindex="0"></canvas>
+      <div class="map-title"><span class="eyebrow">MAKE A LITTLE ROOM FOR JOY</span><h1>Good days grow here.</h1><p>Build a place. Bring it to life.</p></div>
+      <button class="season-chip" id="season-open"><span id="season-icon"></span><span id="season-name">Spring in Pinehaven</span><span class="chevron">⌄</span></button>
+      <section class="quest-card" id="quest-card"></section>
+      <div class="map-controls"><button class="icon-button" id="zoom-in" aria-label="Zoom in">+</button><button class="icon-button" id="zoom-out" aria-label="Zoom out">−</button><button class="icon-button" id="recenter" aria-label="Center town"></button></div>
+      <div class="map-hint" id="map-hint">Drag to explore <span>·</span> Tap to say hello</div>
+      <div class="save-status" id="save-status">Saved on this device</div>
+      <div class="placement-bar" id="placement-bar" hidden></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <nav class="dock" aria-label="Town navigation"><button data-panel="build" class="dock-primary"><span id="build-icon"></span><span>Build<small>Make it yours</small></span></button><span class="dock-divider"></span><button data-panel="people"><span id="people-icon"></span><span>Neighbors<small id="people-count">Meet the locals</small></span><b id="ready-dot" hidden></b></button><button data-panel="journal"><span id="journal-icon"></span><span>Town journal<small>A little direction</small></span></button><button data-panel="settings" aria-label="Town settings"><span id="settings-icon"></span><span class="settings-label">Settings<small>Your little world</small></span></button></nav>
+    </main>
+    <div id="scrim" hidden></div>
+    <aside id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden></aside>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
