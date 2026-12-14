@@ -1,4 +1,4 @@
-# Pinehaven
+# Pinehaven (town-builder)
 
 A small, original, touch-friendly town-builder for **town.junyahonda.com**. No accounts, ads, paid currency, backend, or runtime dependencies.
 
