@@ -1,7 +1,7 @@
 // The production build replaces this token with a hash of every public asset.
 const CACHE = 'pinehaven-__BUILD_HASH__';
 const ASSETS = [
-  './','./index.html','./style.css','./app.js','./engine.js','./art.js',
+  './','./index.html','./privacy.html','./style.css','./app.js','./engine.js','./art.js',
   './navigation.js','./characters.js','./icon.svg','./icon-192.png',
   './icon-512.png','./manifest.webmanifest','./dm-sans-400.ttf',
   './dm-sans-500.ttf','./dm-sans-600.ttf','./dm-sans-700.ttf',
@@ -28,7 +28,7 @@ self.addEventListener('fetch',event=>{
   if(request.mode!=='navigate'&&!isAsset)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    const key=request.mode==='navigate'?new URL('./index.html',self.registration.scope).href:new URL(url.pathname,url.origin).href;
+    const key=request.mode==='navigate'?(url.pathname.endsWith('/privacy.html')?new URL('./privacy.html',self.registration.scope).href:new URL('./index.html',self.registration.scope).href):new URL(url.pathname,url.origin).href;
     try{
       const response=await fetch(request);
       if(response.ok)await cache.put(key,response.clone());
