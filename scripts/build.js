@@ -1,6 +1,6 @@
 import {mkdir,rm,copyFile,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-const files=['index.html','style.css','app.js','engine.js','art.js','navigation.js','characters.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','CNAME','dm-sans-400.ttf','dm-sans-500.ttf','dm-sans-600.ttf','dm-sans-700.ttf','dm-serif-display.ttf','DM-Sans-OFL.txt','DM-Serif-Display-OFL.txt'];
+const files=['index.html','privacy.html','style.css','app.js','engine.js','art.js','navigation.js','characters.js','icon.svg','icon-192.png','icon-512.png','manifest.webmanifest','CNAME','dm-sans-400.ttf','dm-sans-500.ttf','dm-sans-600.ttf','dm-sans-700.ttf','dm-serif-display.ttf','DM-Sans-OFL.txt','DM-Serif-Display-OFL.txt'];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 await Promise.all(files.map(file=>copyFile(file,`dist/${file}`)));

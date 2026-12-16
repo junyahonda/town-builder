@@ -12,8 +12,9 @@ test('service worker precaches every game asset and falls back offline',async()=
   let pending;handlers.install({waitUntil(p){pending=p;}});await pending;assert.equal(skipped,true);
   handlers.activate({waitUntil(p){pending=p;}});await pending;assert.equal(claimed,true);assert.ok(!stores.has('pinehaven-old'));assert.ok(stores.has('unrelated-cache'));
   offline=true;
-  for(const [path,mode]of [['/','navigate'],['/index.html','navigate'],['/app.js','cors'],['/style.css','cors'],['/characters.js','cors'],['/navigation.js','cors'],['/dm-sans-400.ttf','cors']]){
+  for(const [path,mode]of [['/','navigate'],['/index.html','navigate'],['/privacy.html','navigate'],['/app.js','cors'],['/style.css','cors'],['/characters.js','cors'],['/navigation.js','cors'],['/dm-sans-400.ttf','cors']]){
     handlers.fetch({request:{url:'https://town.test'+path,mode,method:'GET'},respondWith(p){pending=p;}});
     const response=await pending;assert.equal(response.status,200);assert.match(await response.text(),/cached:/);
   }
+  let intercepted=false;handlers.fetch({request:{url:'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',mode:'no-cors',method:'GET'},respondWith(){intercepted=true;}});assert.equal(intercepted,false);
 });
